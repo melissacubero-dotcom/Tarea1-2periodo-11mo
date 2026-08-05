@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cuaderno Interactivo — Transformaciones Geométricas en el Plano</title>
+<style>
+  :root{
+    --azul:#0033A0;
+    --azul-oscuro:#00257a;
+    --amarillo:#F2A900;
+    --gris-tarjeta:#F5F5F5;
+    --blanco:#FFFFFF;
+    --verde:#1e8e3e;
+    --rojo:#c62828;
+    --texto:#1a1a1a;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:Arial, Helvetica, "Segoe UI", sans-serif;
+    background:var(--blanco);
+    color:var(--texto);
+    padding-bottom:70px;
+  }
+  header.topbar{
+    background:var(--azul);
+    color:var(--blanco);
+    padding:18px 24px;
+    display:flex;
+    flex-direction:column;
+    gap:4px;
+  }
+  header.topbar h1{
+    margin:0;
+    font-size:1.35rem;
+  }
+  header.topbar .subtitulo{
+    font-size:0.95rem;
+    opacity:0.95;
+  }
+  header.topbar .autoria{
+    font-size:0.82rem;
+    opacity:0.85;
+    margin-top:6px;
+  }
+  nav.tabs{
+    display:flex;
+    flex-wrap:wrap;
+    background:var(--azul-oscuro);
+    position:sticky;
+    top:0;
+    z-index:10;
+  }
+  nav.tabs button{
+    flex:1 1 auto;
+    min-width:140px;
+    background:transparent;
+    border:none;
+    color:var(--blanco);
+    padding:14px 10px;
+    font-size:1rem;
+    font-weight:bold;
+    cursor:pointer;
+    border-bottom:4px solid transparent;
+    transition:background 0.2s;
+  }
+  nav.tabs button:hover{
+    background:rgba(255,255,255,0.08);
+  }
+  nav.tabs button.activa{
+    border-bottom:4px solid var(--amarillo);
+    background:rgba(255,255,255,0.08);
+  }
+  main{
+    max-width:960px;
+    margin:0 auto;
+    padding:24px 18px 40px;
+  }
+  section.pestana{
+    display:none;
+  }
+  section.pestana.activa{
+    display:block;
+    animation:aparecer 0.25s ease-in;
+  }
+  @keyframes aparecer{
+    from{opacity:0;transform:translateY(6px);}
+    to{opacity:1;transform:translateY(0);}
+  }
+  h2{
+    color:var(--azul);
+    border-bottom:2px solid var(--amarillo);
+    padding-bottom:8px;
+    margin-top:0;
+  }
+  p.instruccion{
+    font-size:0.98rem;
+    color:#333;
+    margin-bottom:20px;
+  }
+  p.fecha-entrega{
+    background:var(--gris-tarjeta);
+    border-left:5px solid var(--amarillo);
+    padding:10px 14px;
+    font-size:0.92rem;
+    color:#333;
+    margin:-6px 0 20px 0;
+  }
+  p.fecha-entrega strong{
+    color:var(--azul);
+  }
+  .tarjeta-pregunta{
+    background:var(--gris-tarjeta);
+    border-radius:10px;
+    padding:18px 20px;
+    margin-bottom:18px;
+    border:1px solid #e0e0e0;
+  }
+  .tarjeta-pregunta .enunciado{
+    font-size:1.02rem;
+    margin-bottom:14px;
+    line-height:1.5;
+  }
+  .num-pregunta{
+    display:inline-block;
+    background:var(--azul);
+    color:var(--blanco);
+    width:26px;
+    height:26px;
+    border-radius:50%;
+    text-align:center;
+    line-height:26px;
+    font-size:0.85rem;
+    margin-right:8px;
+    flex-shrink:0;
+  }
+  .opciones{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(220px,1fr));
+    gap:10px;
+  }
+  .opcion{
+    background:var(--blanco);
+    border:2px solid #ccc;
+    border-radius:8px;
+    padding:10px 14px;
+    font-size:0.96rem;
+    text-align:left;
+    cursor:pointer;
+    transition:all 0.15s;
+    font-family:inherit;
+  }
+  .opcion:hover:not(:disabled){
+    border-color:var(--azul);
+  }
+  .opcion:disabled{
+    cursor:default;
+  }
+  .opcion.correcta{
+    background:#e6f4ea;
+    border-color:var(--verde);
+    color:var(--verde);
+    font-weight:bold;
+  }
+  .opcion.incorrecta{
+    background:#fce8e6;
+    border-color:var(--rojo);
+    color:var(--rojo);
+    font-weight:bold;
+  }
+  .retro{
+    margin-top:12px;
+    padding:10px 14px;
+    border-radius:8px;
+    font-size:0.92rem;
+    display:none;
+  }
+  .retro.mostrar{
+    display:block;
+  }
+  .retro.acierto{
+    background:#e6f4ea;
+    color:var(--verde);
+  }
+  .retro.error{
+    background:#fff4e0;
+    color:#8a5b00;
+  }
+  .coord{
+    font-weight:bold;
+    color:var(--azul);
+  }
+  .fraccion{
+    display:inline-flex;
+    flex-direction:column;
+    vertical-align:middle;
+    text-align:center;
+    margin:0 3px;
+    font-size:0.9em;
+  }
+  .fraccion .num{
+    border-bottom:1.5px solid var(--texto);
+    padding:0 4px;
+  }
+  .fraccion .den{
+    padding:0 4px;
+  }
+  table.rubrica, table.resultados{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:14px;
+    font-size:0.9rem;
+  }
+  table.rubrica caption{
+    caption-side:top;
+    text-align:left;
+    font-weight:bold;
+    color:var(--azul);
+    margin-bottom:8px;
+  }
+  table.rubrica th, table.rubrica td, table.resultados th, table.resultados td{
+    border:1px solid #ccc;
+    padding:8px 10px;
+    vertical-align:top;
+  }
+  table.rubrica th{
+    background:var(--azul);
+    color:var(--blanco);
+  }
+  table.resultados th{
+    background:var(--azul);
+    color:var(--blanco);
+  }
+  table.rubrica td.nivel-logrado{
+    background:#e6f4ea;
+    border:2px solid var(--verde);
+    font-weight:bold;
+  }
+  .botones-descarga{
+    display:flex;
+    gap:12px;
+    margin-top:20px;
+    flex-wrap:wrap;
+  }
+  button.descarga{
+    background:var(--azul);
+    color:var(--blanco);
+    border:none;
+    padding:11px 20px;
+    border-radius:6px;
+    font-size:0.95rem;
+    font-weight:bold;
+    cursor:pointer;
+  }
+  button.descarga:hover{
+    background:var(--azul-oscuro);
+  }
+  button.descarga.excel{
+    background:var(--amarillo);
+    color:#3a2900;
+  }
+  button.descarga.excel:hover{
+    background:#d99400;
+  }
+  button.secundario{
+    background:var(--blanco);
+    color:var(--azul);
+    border:2px solid var(--azul);
+    padding:9px 18px;
+    border-radius:6px;
+    font-size:0.9rem;
+    cursor:pointer;
+    margin-bottom:16px;
+  }
+  input.campo-nombre, select.campo-seccion{
+    padding:9px 12px;
+    font-size:1rem;
+    border:1px solid #ccc;
+    border-radius:6px;
+    width:100%;
+    max-width:400px;
+    margin-bottom:18px;
+    font-family:inherit;
+    background:var(--blanco);
+  }
+  select.campo-seccion{
+    max-width:200px;
+  }
+  .fila-campos{
+    display:flex;
+    gap:20px;
+    flex-wrap:wrap;
+  }
+  label.campo-label{
+    display:block;
+    font-weight:bold;
+    margin-bottom:6px;
+    color:var(--azul);
+  }
+  .resumen-total{
+    background:var(--gris-tarjeta);
+    border-left:5px solid var(--amarillo);
+    padding:14px 18px;
+    margin-top:18px;
+    font-size:1.05rem;
+  }
+  .resumen-total strong{
+    color:var(--azul);
+  }
+  footer.progreso{
+    position:fixed;
+    bottom:0;
+    left:0;
+    right:0;
+    background:var(--blanco);
+    border-top:2px solid var(--azul);
+    padding:8px 20px;
+  }
+  footer.progreso .barra-fondo{
+    background:#e0e0e0;
+    border-radius:6px;
+    height:10px;
+    overflow:hidden;
+    margin-bottom:4px;
+  }
+  footer.progreso .barra-relleno{
+    background:var(--amarillo);
+    height:100%;
+    width:0%;
+    transition:width 0.3s;
+  }
+  footer.progreso .texto-progreso{
+    font-size:0.8rem;
+    color:#333;
+    text-align:center;
+  }
+  @media (max-width:600px){
+    header.topbar h1{font-size:1.1rem;}
+    nav.tabs button{font-size:0.85rem;padding:12px 6px;min-width:100px;}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <h1>Cuaderno Interactivo — Transformaciones Geométricas en el Plano</h1>
+  <div class="subtitulo">Undécimo año · Matemática · Liceo de Paraíso</div>
+  <div class="autoria">Autoría: MSc. S. Melissa Cubero Solano y MSc. Miguel Villalta Ramírez</div>
+</header>
+
+<nav class="tabs">
+  <button class="tab-btn activa" data-tab="rubrica">Rúbrica</button>
+  <button class="tab-btn" data-tab="resultados">Resultados</button>
+  <button class="tab-btn" data-tab="seleccion">Selección única</button>
+</nav>
+
+<main>
+
+  <!-- ===================== PESTAÑA: RÚBRICA ===================== -->
+  <section id="rubrica" class="pestana activa">
+    <h2>Rúbrica de evaluación</h2>
+    <p class="instruccion">Esta rúbrica describe los criterios con los que se evalúa tu desempeño en el cuestionario de selección única. La columna resaltada en verde se completa automáticamente según tus respuestas; podés descargarla en PDF para entregarla impresa a tu docente.</p>
+    <p class="fecha-entrega"><strong>Fecha de entrega:</strong> semana del 17 al 21 de agosto, en la primera lección de Matemática que le corresponda.</p>
+    <div class="fila-campos">
+      <div>
+        <label class="campo-label" for="nombre-estudiante-rubrica">Nombre del estudiante:</label>
+        <input type="text" id="nombre-estudiante-rubrica" class="campo-nombre" placeholder="Escribí tu nombre completo">
+      </div>
+      <div>
+        <label class="campo-label" for="seccion-estudiante-rubrica">Sección:</label>
+        <select id="seccion-estudiante-rubrica" class="campo-seccion"></select>
+      </div>
+    </div>
+    <table class="rubrica" id="tabla-rubrica">
+      <caption>Criterios de evaluación — Transformaciones geométricas en el plano</caption>
+      <thead>
+        <tr>
+          <th>Indicador</th>
+          <th>0</th>
+          <th>1</th>
+          <th>2</th>
+          <th>3</th>
+        </tr>
+      </thead>
+      <tbody id="cuerpo-rubrica"></tbody>
+    </table>
+    <div class="botones-descarga">
+      <button class="descarga" id="btn-pdf-rubrica">Descargar rúbrica en PDF</button>
+    </div>
+  </section>
+
+  <!-- ===================== PESTAÑA: RESULTADOS ===================== -->
+  <section id="resultados" class="pestana">
+    <h2>Resultados</h2>
+    <p class="instruccion">Completá tu nombre y revisá el detalle de tu desempeño según la rúbrica. La calificación final se calcula sobre una escala de 0 a 100.</p>
+    <p class="fecha-entrega"><strong>Fecha de entrega:</strong> semana del 17 al 21 de agosto, en la primera lección de Matemática que le corresponda.</p>
+
+    <div class="fila-campos">
+      <div>
+        <label class="campo-label" for="nombre-estudiante">Nombre del estudiante:</label>
+        <input type="text" id="nombre-estudiante" class="campo-nombre" placeholder="Escribí tu nombre completo">
+      </div>
+      <div>
+        <label class="campo-label" for="seccion-estudiante">Sección:</label>
+        <select id="seccion-estudiante" class="campo-seccion"></select>
+      </div>
+    </div>
+
+    <table class="resultados" id="tabla-resultados">
+      <thead>
+        <tr>
+          <th>Criterio</th>
+          <th>Descripción</th>
+          <th>Puntos obtenidos</th>
+          <th>Puntos máximos</th>
+        </tr>
+      </thead>
+      <tbody id="cuerpo-resultados"></tbody>
+    </table>
+
+    <div class="resumen-total" id="resumen-total"></div>
+
+    <div class="botones-descarga">
+      <button class="descarga" id="btn-pdf-resultados">Descargar resultados en PDF</button>
+      <button class="descarga excel" id="btn-excel-resultados">Descargar resultados en Excel</button>
+    </div>
+  </section>
+
+  <!-- ===================== PESTAÑA: SELECCIÓN ÚNICA ===================== -->
+  <section id="seleccion" class="pestana">
+    <h2>Selección única</h2>
+    <p class="instruccion">Leé cada enunciado con atención y elegí la única opción correcta. Al responder verás de inmediato si tu elección fue correcta; si te equivocás, se te mostrará una pista para que reconsiderés tu respuesta.</p>
+    <p class="fecha-entrega"><strong>Fecha de entrega:</strong> semana del 17 al 21 de agosto, en la primera lección de Matemática que le corresponda.</p>
+    <button class="secundario" id="btn-reiniciar-quiz">Reiniciar cuestionario</button>
+    <div id="contenedor-preguntas"></div>
+  </section>
+
+</main>
+
+<footer class="progreso">
+  <div class="barra-fondo"><div class="barra-relleno" id="barra-relleno"></div></div>
+  <div class="texto-progreso" id="texto-progreso">Progreso: 1/3 pestañas visitadas</div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+
+  /* =========================================================
+     1. DATOS DE LAS PREGUNTAS (Selección única)
+     criterio 1: Identificar transformaciones y elementos invariantes
+     criterio 2: Determinar el punto o figura imagen resultante
+     criterio 3: Resolver problemas que combinan transformaciones
+  ========================================================= */
+  const preguntasBase = [
+    {
+      id:1, criterio:2,
+      enunciado:'Considere el triángulo de vértices A(2, 3), B(5, 3) y C(3, 6), el cual se refleja respecto al eje x para obtener el triángulo imagen A\'B\'C\'. Las coordenadas del vértice A\' son:',
+      opciones:['(2, −3)','(−2, 3)','(−2, −3)','(2, 3)'],
+      correcta:0,
+      pista:'En una reflexión respecto al eje x, la abscisa (x) no cambia, pero la ordenada (y) cambia de signo.'
+    },
+    {
+      id:2, criterio:1,
+      enunciado:'Con respecto a la reflexión del triángulo ABC del ítem anterior, una característica de esta transformación es que:',
+      opciones:[
+        'Conserva su forma y su tamaño, pero cambia su orientación',
+        'Cambia su forma, pero conserva su tamaño',
+        'Conserva su forma, su tamaño y su orientación',
+        'Cambia su tamaño, pero conserva su forma y su orientación'
+      ],
+      correcta:0,
+      pista:'Una reflexión es una isometría: pensá qué propiedades geométricas se mantienen (forma y tamaño) y cuál sí cambia (orientación).'
+    },
+    {
+      id:3, criterio:1,
+      enunciado:'El eje de simetría de la reflexión aplicada al triángulo ABC es:',
+      opciones:['La recta y = x','El eje x','El eje y','El origen (0, 0)'],
+      correcta:1,
+      pista:'El eje de simetría es la recta respecto a la cual la figura original y su imagen son simétricas; releé cuál fue el eje indicado en el enunciado.'
+    },
+    {
+      id:4, criterio:1,
+      enunciado:'La traslación de un punto P(x, y) mediante el vector v(a, b) se representa mediante la expresión:',
+      opciones:['P\'(x − a, y − b)','P\'(x + a, y + b)','P\'(a − x, b − y)','P\'(x + b, y + a)'],
+      correcta:1,
+      pista:'En una traslación, cada componente del vector se suma a la coordenada correspondiente del punto original.'
+    },
+    {
+      id:5, criterio:2,
+      enunciado:'Al trasladar el punto D(−3, 4) mediante el vector v(6, −2), las coordenadas del punto D\' son:',
+      opciones:['(3, 2)','(−9, 6)','(3, 6)','(3, 4)'],
+      correcta:0,
+      pista:'Sumá cada componente del vector a la coordenada correspondiente: x + a, y + b.'
+    },
+    {
+      id:6, criterio:2,
+      enunciado:'Al rotar el punto E(4, −1) 90° en sentido antihorario respecto al origen, las coordenadas del punto E\' son:',
+      opciones:['(1, 4)','(−1, −4)','(4, 1)','(−1, 4)'],
+      correcta:0,
+      pista:'La regla de rotación de 90° en sentido antihorario respecto al origen transforma (x, y) en (−y, x).'
+    },
+    {
+      id:7, criterio:2,
+      enunciado:'Una homotecia de razón k = 2 y centro en el origen, aplicada al punto F(3, −2), produce el punto F\' igual a:',
+      opciones:['(1.5, −1)','(6, −4)','(5, 0)','(6, −2)'],
+      correcta:1,
+      pista:'En una homotecia con centro en el origen, cada coordenada del punto se multiplica por la razón k.'
+    },
+    {
+      id:8, criterio:1,
+      enunciado:'Si una homotecia tiene razón 0 < k < 1, la figura imagen resultante es:',
+      opciones:[
+        'Más grande que la figura original',
+        'Del mismo tamaño que la figura original',
+        'Más pequeña que la figura original',
+        'Una figura invertida (imagen especular) de la original'
+      ],
+      correcta:2,
+      pista:'Compará el valor de k con 1: si k está entre 0 y 1, cada distancia al centro se multiplica por un factor menor que 1.'
+    },
+    {
+      id:9, criterio:3,
+      enunciado:'Al aplicar una rotación de 180° respecto al origen y, luego, una reflexión respecto al eje x a un punto G(x, y), la imagen final corresponde a:',
+      opciones:[
+        '(x, −y), pues ambas transformaciones se cancelan',
+        '(−x, y)',
+        '(x, y), el mismo punto original',
+        '(−x, −y)'
+      ],
+      correcta:1,
+      pista:'Aplicá las transformaciones en el orden indicado: primero la rotación de 180° y, al resultado obtenido, la reflexión respecto al eje x.'
+    }
+  ];
+
+  const descriptorCriterios = {
+    1:'Identificar las transformaciones geométricas (traslación, reflexión, rotación y homotecia) y sus elementos invariantes.',
+    2:'Determinar el punto o figura imagen que resulta al aplicar una transformación geométrica dada.',
+    3:'Resolver problemas relacionados con transformaciones geométricas en el plano.'
+  };
+
+  const descriptoresRubrica = {
+    1:{0:'No responde.',1:'Identifica incorrectamente las transformaciones geométricas dadas y sus elementos invariantes.',2:'Identifica correctamente, en la mayoría de los casos dados, las transformaciones geométricas y sus elementos invariantes.',3:'Identifica correctamente, en todos los casos dados, las transformaciones geométricas y sus elementos invariantes.'},
+    2:{0:'No responde.',1:'Determina incorrectamente el punto o figura imagen, sin aplicar de forma adecuada la transformación indicada.',2:'Determina correctamente el punto o figura imagen en la mayoría de los casos dados.',3:'Determina correctamente el punto o figura imagen en todos los casos dados, aplicando con precisión la transformación indicada.'},
+    3:{0:'No responde.',1:'Resuelve los problemas con errores procedimentales que conducen a resultados incorrectos.',2:'Resuelve la mayoría de los problemas de forma correcta; comete un error puntual en problemas que combinan varias transformaciones.',3:'Resuelve con fluidez y sin errores los problemas que combinan varias transformaciones en el plano.'}
+  };
+
+  let preguntas = []; // se llena al mezclar
+
+  function mezclar(array){
+    const copia = array.slice();
+    for (let i = copia.length - 1; i > 0; i--){
+      const j = Math.floor(Math.random() * (i + 1));
+      [copia[i], copia[j]] = [copia[j], copia[i]];
+    }
+    return copia;
+  }
+
+  function prepararPreguntas(){
+    preguntas = preguntasBase.map(p => {
+      const indices = p.opciones.map((texto, i) => ({texto, esCorrecta:i === p.correcta}));
+      const mezcladas = mezclar(indices);
+      return {
+        id:p.id,
+        criterio:p.criterio,
+        enunciado:p.enunciado,
+        pista:p.pista,
+        opciones:mezcladas,
+        respondida:false,
+        correcta:false
+      };
+    });
+  }
+
+  /* =========================================================
+     2. RENDER: SELECCIÓN ÚNICA
+  ========================================================= */
+  function renderPreguntas(){
+    const cont = document.getElementById('contenedor-preguntas');
+    cont.innerHTML = '';
+    preguntas.forEach((p, idx) => {
+      const tarjeta = document.createElement('div');
+      tarjeta.className = 'tarjeta-pregunta';
+      tarjeta.dataset.idx = idx;
+
+      const enun = document.createElement('div');
+      enun.className = 'enunciado';
+      enun.innerHTML = '<span class="num-pregunta">' + (idx+1) + '</span>' + p.enunciado;
+      tarjeta.appendChild(enun);
+
+      const opcionesDiv = document.createElement('div');
+      opcionesDiv.className = 'opciones';
+
+      p.opciones.forEach((op, oIdx) => {
+        const btn = document.createElement('button');
+        btn.className = 'opcion';
+        btn.type = 'button';
+        btn.innerHTML = op.texto;
+        btn.addEventListener('click', () => responder(idx, oIdx));
+        opcionesDiv.appendChild(btn);
+      });
+      tarjeta.appendChild(opcionesDiv);
+
+      const retro = document.createElement('div');
+      retro.className = 'retro';
+      retro.id = 'retro-' + idx;
+      tarjeta.appendChild(retro);
+
+      cont.appendChild(tarjeta);
+    });
+  }
+
+  function responder(idx, oIdx){
+    const p = preguntas[idx];
+    if (p.respondida) return;
+    p.respondida = true;
+    p.correcta = p.opciones[oIdx].esCorrecta;
+
+    const tarjeta = document.querySelector('.tarjeta-pregunta[data-idx="' + idx + '"]');
+    const botones = tarjeta.querySelectorAll('.opcion');
+    botones.forEach((btn, i) => {
+      btn.disabled = true;
+      if (p.opciones[i].esCorrecta){
+        btn.classList.add('correcta');
+      } else if (i === oIdx){
+        btn.classList.add('incorrecta');
+      }
+    });
+
+    const retro = document.getElementById('retro-' + idx);
+    retro.classList.add('mostrar');
+    if (p.correcta){
+      retro.classList.add('acierto');
+      retro.textContent = '¡Correcto! Aplicaste bien el concepto.';
+    } else {
+      retro.classList.add('error');
+      retro.textContent = 'Pista: ' + p.pista;
+    }
+
+    actualizarResultados();
+  }
+
+  document.getElementById('btn-reiniciar-quiz').addEventListener('click', () => {
+    prepararPreguntas();
+    renderPreguntas();
+    actualizarResultados();
+  });
+
+  /* =========================================================
+     3. RÚBRICA
+  ========================================================= */
+  function calcularPuntosCriterio(numCriterio){
+    const delCriterio = preguntas.filter(p => p.criterio === numCriterio);
+    const respondidas = delCriterio.filter(p => p.respondida);
+    if (respondidas.length === 0) return 0;
+    const correctas = delCriterio.filter(p => p.correcta).length;
+    if (correctas === 0) return 1;
+    if (correctas === delCriterio.length) return 3;
+    return 2;
+  }
+
+  function renderRubrica(){
+    const cuerpo = document.getElementById('cuerpo-rubrica');
+    cuerpo.innerHTML = '';
+    [1,2,3].forEach(numCriterio => {
+      const puntos = calcularPuntosCriterio(numCriterio);
+      const fila = document.createElement('tr');
+      let celdas = '<td>' + descriptorCriterios[numCriterio] + '</td>';
+      [0,1,2,3].forEach(nivel => {
+        const esLogrado = (puntos === nivel);
+        celdas += '<td' + (esLogrado ? ' class="nivel-logrado"' : '') + '>' + descriptoresRubrica[numCriterio][nivel] + '</td>';
+      });
+      fila.innerHTML = celdas;
+      cuerpo.appendChild(fila);
+    });
+  }
+
+  /* =========================================================
+     4. RESULTADOS
+  ========================================================= */
+  function actualizarResultados(){
+    renderRubrica();
+
+    const cuerpo = document.getElementById('cuerpo-resultados');
+    cuerpo.innerHTML = '';
+    let totalObtenido = 0;
+    const totalMaximo = 9;
+
+    [1,2,3].forEach(numCriterio => {
+      const puntos = calcularPuntosCriterio(numCriterio);
+      totalObtenido += puntos;
+      const fila = document.createElement('tr');
+      fila.innerHTML = '<td>Criterio ' + numCriterio + '</td><td>' + descriptorCriterios[numCriterio] + '</td><td>' + puntos + '</td><td>3</td>';
+      cuerpo.appendChild(fila);
+    });
+
+    const calificacion = Math.round((totalObtenido / totalMaximo) * 1000) / 10;
+    const resumen = document.getElementById('resumen-total');
+    resumen.innerHTML = '<strong>Puntos obtenidos:</strong> ' + totalObtenido + ' / ' + totalMaximo +
+      ' &nbsp;·&nbsp; <strong>Calificación:</strong> ' + calificacion + ' / 100';
+  }
+
+  /* =========================================================
+     5. GENERADOR DE PDF PROPIO (sin librerías externas)
+  ========================================================= */
+  function escaparPDF(str){
+    let out = '';
+    for (let i = 0; i < str.length; i++){
+      const ch = str[i];
+      if (ch === '\\' || ch === '(' || ch === ')'){ out += '\\' + ch; }
+      else { out += ch; }
+    }
+    return out;
+  }
+
+  function envolverTexto(texto, maxCaracteres){
+    const palabras = String(texto).split(' ');
+    const lineas = [];
+    let actual = '';
+    palabras.forEach(palabra => {
+      const propuesta = (actual + ' ' + palabra).trim();
+      if (propuesta.length > maxCaracteres){
+        if (actual) lineas.push(actual);
+        actual = palabra;
+      } else {
+        actual = propuesta;
+      }
+    });
+    if (actual) lineas.push(actual);
+    return lineas;
+  }
+
+  function construirPDF(lineas){
+    const fontSize = 11;
+    const leading = 16;
+    const marginLeft = 50;
+    const startY = 760;
+
+    const partesContenido = ['BT', '/F1 ' + fontSize + ' Tf', leading + ' TL', marginLeft + ' ' + startY + ' Td'];
+    lineas.forEach((linea, idx) => {
+      const segura = escaparPDF(linea);
+      if (idx === 0){
+        partesContenido.push('(' + segura + ') Tj');
+      } else {
+        partesContenido.push('T*');
+        partesContenido.push('(' + segura + ') Tj');
+      }
+    });
+    partesContenido.push('ET');
+    const streamContenido = partesContenido.join('\n');
+
+    const obj1 = '1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n';
+    const obj2 = '2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n';
+    const obj3 = '3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>\nendobj\n';
+    const obj4 = '4 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>\nendobj\n';
+    const obj5 = '5 0 obj\n<< /Length ' + streamContenido.length + ' >>\nstream\n' + streamContenido + '\nendstream\nendobj\n';
+
+    const header = '%PDF-1.4\n%' + String.fromCharCode(0xE2,0xE3,0xCF,0xD3) + '\n';
+    let body = '';
+    const offsets = [0];
+    function addObj(str){ offsets.push(header.length + body.length); body += str; }
+    addObj(obj1); addObj(obj2); addObj(obj3); addObj(obj4); addObj(obj5);
+
+    const xrefStart = header.length + body.length;
+    let xref = 'xref\n0 ' + offsets.length + '\n';
+    xref += '0000000000 65535 f \n';
+    for (let i = 1; i < offsets.length; i++){
+      xref += String(offsets[i]).padStart(10, '0') + ' 00000 n \n';
+    }
+    const trailer = 'trailer\n<< /Size ' + offsets.length + ' /Root 1 0 R >>\nstartxref\n' + xrefStart + '\n%%EOF';
+
+    return header + body + xref + trailer;
+  }
+
+  function descargarPDF(nombreArchivo, lineas){
+    const pdfTexto = construirPDF(lineas);
+    const bytes = new Uint8Array(pdfTexto.length);
+    for (let i = 0; i < pdfTexto.length; i++){
+      bytes[i] = pdfTexto.charCodeAt(i) & 0xFF;
+    }
+    const blob = new Blob([bytes], {type:'application/pdf'});
+    disparaDescarga(blob, nombreArchivo);
+  }
+
+  /* =========================================================
+     6. GENERADOR DE EXCEL PROPIO (SpreadsheetML / .xls)
+  ========================================================= */
+  function escaparXML(str){
+    return String(str)
+      .replace(/&/g,'&amp;')
+      .replace(/</g,'&lt;')
+      .replace(/>/g,'&gt;')
+      .replace(/"/g,'&quot;')
+      .replace(/'/g,'&apos;');
+  }
+
+  function construirXLS(nombreHoja, filas){
+    let filasXML = '';
+    filas.forEach(fila => {
+      let celdasXML = '';
+      fila.forEach(celda => {
+        if (typeof celda === 'number'){
+          celdasXML += '<Cell><Data ss:Type="Number">' + celda + '</Data></Cell>';
+        } else {
+          celdasXML += '<Cell><Data ss:Type="String">' + escaparXML(celda) + '</Data></Cell>';
+        }
+      });
+      filasXML += '<Row>' + celdasXML + '</Row>\n';
+    });
+
+    return '<?xml version="1.0"?>\n' +
+      '<?mso-application progid="Excel.Sheet"?>\n' +
+      '<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"\n' +
+      ' xmlns:o="urn:schemas-microsoft-com:office:office"\n' +
+      ' xmlns:x="urn:schemas-microsoft-com:office:excel"\n' +
+      ' xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">\n' +
+      '<Styles>\n<Style ss:ID="Header"><Font ss:Bold="1"/></Style>\n</Styles>\n' +
+      '<Worksheet ss:Name="' + escaparXML(nombreHoja) + '">\n<Table>\n' + filasXML + '</Table>\n</Worksheet>\n</Workbook>';
+  }
+
+  function descargarXLS(nombreArchivo, nombreHoja, filas){
+    const xlsTexto = construirXLS(nombreHoja, filas);
+    const blob = new Blob([xlsTexto], {type:'application/vnd.ms-excel'});
+    disparaDescarga(blob, nombreArchivo);
+  }
+
+  function disparaDescarga(blob, nombreArchivo){
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = nombreArchivo;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+  }
+
+  /* =========================================================
+     7. DESCARGAS: RÚBRICA (solo PDF)
+  ========================================================= */
+  document.getElementById('btn-pdf-rubrica').addEventListener('click', () => {
+    const nombreRub = document.getElementById('nombre-estudiante-rubrica').value.trim() || '(sin nombre)';
+    const seccionRub = document.getElementById('seccion-estudiante-rubrica').value || '(sin sección)';
+    let lineas = [
+      'Rúbrica de Evaluación — Transformaciones Geométricas en el Plano',
+      'Undécimo año · Liceo de Paraíso',
+      'Autoría: MSc. S. Melissa Cubero Solano y MSc. Miguel Villalta Ramírez',
+      'Estudiante: ' + nombreRub + '   Sección: ' + seccionRub,
+      'Fecha de entrega: semana del 17 al 21 de agosto, en la primera lección de Matemática que le corresponda.',
+      ''
+    ];
+    [1,2,3].forEach(numCriterio => {
+      lineas = lineas.concat(envolverTexto(descriptorCriterios[numCriterio], 90));
+      [0,1,2,3].forEach(nivel => {
+        lineas = lineas.concat(envolverTexto('  Nivel ' + nivel + ': ' + descriptoresRubrica[numCriterio][nivel], 90));
+      });
+      lineas.push('');
+    });
+    descargarPDF('Rubrica_Transformaciones_Geometricas.pdf', lineas);
+  });
+
+  /* =========================================================
+     8. DESCARGAS: RESULTADOS
+  ========================================================= */
+  function obtenerDatosResultados(){
+    const nombre = document.getElementById('nombre-estudiante').value.trim() || '(sin nombre)';
+    const seccion = document.getElementById('seccion-estudiante').value || '(sin sección)';
+    const fecha = new Date().toLocaleDateString('es-CR');
+    let total = 0;
+    const detalle = [1,2,3].map(numCriterio => {
+      const puntos = calcularPuntosCriterio(numCriterio);
+      total += puntos;
+      return {numCriterio, puntos, descripcion:descriptorCriterios[numCriterio]};
+    });
+    const calificacion = Math.round((total / 9) * 1000) / 10;
+    return {nombre, seccion, fecha, detalle, total, calificacion};
+  }
+
+  document.getElementById('btn-pdf-resultados').addEventListener('click', () => {
+    const datos = obtenerDatosResultados();
+    let lineas = [
+      'Reporte de Resultados — Transformaciones Geométricas en el Plano',
+      'Undécimo año · Liceo de Paraíso',
+      'Autoría: MSc. S. Melissa Cubero Solano y MSc. Miguel Villalta Ramírez',
+      '',
+      'Estudiante: ' + datos.nombre + '   Sección: ' + datos.seccion,
+      'Fecha: ' + datos.fecha,
+      'Fecha de entrega: semana del 17 al 21 de agosto, en la primera lección de Matemática que le corresponda.',
+      ''
+    ];
+    datos.detalle.forEach(d => {
+      lineas = lineas.concat(envolverTexto('Criterio ' + d.numCriterio + ' (' + d.descripcion + '): ' + d.puntos + ' / 3 puntos', 90));
+    });
+    lineas.push('');
+    lineas.push('Puntos obtenidos: ' + datos.total + ' / 9');
+    lineas.push('Calificación final: ' + datos.calificacion + ' / 100');
+    descargarPDF('Resultados_' + datos.nombre.replace(/\s+/g,'_') + '.pdf', lineas);
+  });
+
+  document.getElementById('btn-excel-resultados').addEventListener('click', () => {
+    const datos = obtenerDatosResultados();
+    const filas = [
+      ['Reporte de Resultados — Transformaciones Geométricas en el Plano'],
+      ['Undécimo año · Liceo de Paraíso'],
+      ['Autoría: MSc. S. Melissa Cubero Solano y MSc. Miguel Villalta Ramírez'],
+      [],
+      ['Estudiante:', datos.nombre, 'Sección:', datos.seccion],
+      ['Fecha:', datos.fecha],
+      ['Fecha de entrega: semana del 17 al 21 de agosto, en la primera lección de Matemática que le corresponda.'],
+      [],
+      ['Criterio','Descripción','Puntos obtenidos','Puntos máximos']
+    ];
+    datos.detalle.forEach(d => {
+      filas.push(['Criterio ' + d.numCriterio, d.descripcion, d.puntos, 3]);
+    });
+    filas.push([]);
+    filas.push(['Total', '', datos.total, 9]);
+    filas.push(['Calificación (0-100)', '', datos.calificacion, 100]);
+    descargarXLS('Resultados_' + datos.nombre.replace(/\s+/g,'_') + '.xls', 'Resultados', filas);
+  });
+
+  /* =========================================================
+     9. NAVEGACIÓN POR PESTAÑAS Y BARRA DE PROGRESO
+  ========================================================= */
+  const totalPestanas = 3;
+  const visitadas = new Set(['rubrica']);
+
+  function actualizarProgreso(){
+    const pct = Math.round((visitadas.size / totalPestanas) * 100);
+    document.getElementById('barra-relleno').style.width = pct + '%';
+    document.getElementById('texto-progreso').textContent =
+      'Progreso: ' + visitadas.size + '/' + totalPestanas + ' pestañas visitadas';
+  }
+
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const destino = btn.dataset.tab;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('activa'));
+      btn.classList.add('activa');
+      document.querySelectorAll('.pestana').forEach(p => p.classList.remove('activa'));
+      document.getElementById(destino).classList.add('activa');
+      visitadas.add(destino);
+      actualizarProgreso();
+      if (destino === 'resultados' || destino === 'rubrica'){
+        actualizarResultados();
+      }
+    });
+  });
+
+  /* =========================================================
+     10. SECCIONES (menú desplegable 11-1 a 11-9)
+  ========================================================= */
+  const seccionesDisponibles = ['11-1','11-2','11-3','11-4','11-5','11-6','11-7','11-8','11-9'];
+
+  function llenarSelectSecciones(select){
+    const opcionVacia = document.createElement('option');
+    opcionVacia.value = '';
+    opcionVacia.textContent = 'Seleccioná tu sección';
+    select.appendChild(opcionVacia);
+    seccionesDisponibles.forEach(sec => {
+      const op = document.createElement('option');
+      op.value = sec;
+      op.textContent = sec;
+      select.appendChild(op);
+    });
+  }
+
+  const selectSeccionResultados = document.getElementById('seccion-estudiante');
+  const selectSeccionRubrica = document.getElementById('seccion-estudiante-rubrica');
+  llenarSelectSecciones(selectSeccionResultados);
+  llenarSelectSecciones(selectSeccionRubrica);
+
+  /* =========================================================
+     11. SINCRONIZAR CAMPOS DE NOMBRE Y SECCIÓN ENTRE PESTAÑAS
+  ========================================================= */
+  const campoNombreResultados = document.getElementById('nombre-estudiante');
+  const campoNombreRubrica = document.getElementById('nombre-estudiante-rubrica');
+  campoNombreResultados.addEventListener('input', () => {
+    campoNombreRubrica.value = campoNombreResultados.value;
+  });
+  campoNombreRubrica.addEventListener('input', () => {
+    campoNombreResultados.value = campoNombreRubrica.value;
+  });
+
+  selectSeccionResultados.addEventListener('change', () => {
+    selectSeccionRubrica.value = selectSeccionResultados.value;
+  });
+  selectSeccionRubrica.addEventListener('change', () => {
+    selectSeccionResultados.value = selectSeccionRubrica.value;
+  });
+
+  /* =========================================================
+     12. INICIALIZACIÓN
+  ========================================================= */
+  prepararPreguntas();
+  renderPreguntas();
+  actualizarResultados();
+  actualizarProgreso();
+
+})();
+</script>
+
+</body>
+</html>
